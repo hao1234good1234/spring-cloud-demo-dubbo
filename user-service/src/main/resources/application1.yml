@@ -1,0 +1,38 @@
+dubbo:
+  scan:
+    base-packages: com.happy.service.dubbo.impl  # 确保扫描到 @DubboService
+  application:
+    name: ${spring.application.name}-dubbo
+    qos-enable: false
+    # 序列化白名单，设置GlobalResult可以反序列化
+    accepted-classes:
+      - com.happy.result.GlobalResult
+      - com.alibaba.fastjson.JSONObject
+      - com.alibaba.fastjson.JSONArray
+    # 允许反序列化 JSONObject（临时方案，生产环境需配置 allowlist）
+    serialize-check-status: WARN
+  protocol:
+    name: dubbo
+    port: -1  # 随机端口
+    serialization: hessian2
+  registry:
+    address: nacos://127.0.0.1:8848
+    parameters:
+      namespace: dev-ns-id
+      group: DUBBO_GROUP             # 可选：指定分组
+  config-center:
+    address: nacos://127.0.0.1:8848
+    namespace: dev-ns-id
+  metadata-report:
+    address: nacos://127.0.0.1:8848
+    namespace: dev-ns-id
+    group: DUBBO_GROUP  # 可选：指定分组，默认是 DEFAULT_GROUP
+  # 优化：超时和重试（建议按接口设置，也可全局）
+  consumer:
+    timeout: 3000
+    retries: 1
+
+  # 优化：线程池策略
+  provider:
+    threads: 200
+    threadpool: fixed
